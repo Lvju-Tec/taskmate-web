@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Plan Timeline · TaskMate</title>
+<link rel="stylesheet" href="gantt.css" />
+</head>
+<body>
+<div class="g-shell">
+  <header class="g-bar drag">
+    <div class="g-title">
+      <span class="g-logo">📊</span>
+      <div>
+        <h1>Plan Timeline</h1>
+        <p id="gSub">All tasks on one timeline</p>
+      </div>
+    </div>
+    <div class="g-tools no-drag">
+      <div class="seg" id="zoomSeg">
+        <button data-z="day" class="on">Day</button>
+        <button data-z="week">Week</button>
+        <button data-z="month">Month</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="showDone" /><span>Done</span></label>
+      <button id="gToday" class="g-btn">Today</button>
+      <button id="gMin" class="g-icon" title="Minimize">—</button>
+      <button id="gMax" class="g-icon" title="Maximize">□</button>
+      <button id="gClose" class="g-icon" title="Close">✕</button>
+    </div>
+  </header>
+
+  <div class="g-legend">
+    <span><i class="dot span"></i>Ongoing</span>
+    <span><i class="dot spot"></i>One-off</span>
+    <span><i class="dot late"></i>Overdue</span>
+    <span><i class="dot done"></i>Done</span>
+    <span class="g-hint">Click a bar to see details</span>
+  </div>
+
+  <div class="board" id="board">
+    <div class="axis-row" id="axisRow">
+      <div class="corner">Task</div>
+      <div class="axis" id="axis"></div>
+    </div>
+    <div id="rows"></div>
+  </div>
+
+  <footer class="g-foot"><div id="gDetail">Select a task to see its plan</div></footer>
+</div>
+<script src="data.js"></script>
+<script src="gantt.js"></script>
+</body>
+</html>
