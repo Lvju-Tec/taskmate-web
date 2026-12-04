@@ -1,0 +1,167 @@
+:root {
+  --bg: #12151b;
+  --bg2: #171b23;
+  --line: rgba(255,255,255,0.07);
+  --text: #eef1f6;
+  --dim: #9aa3b2;
+  --accent: #5b8cff;
+  --accent2: #7c5bff;
+  --orange: #ffb547;
+  --red: #ff6b6b;
+  --green: #2fd58c;
+  --font: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+.g-shell { display: flex; flex-direction: column; height: 100vh; }
+
+/* ---- 顶栏 ---- */
+.g-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px; padding: 0 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
+.g-title { display: flex; align-items: center; gap: 10px; }
+.g-logo { font-size: 20px; }
+.g-title h1 { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
+.g-title p { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.g-tools { display: flex; align-items: center; gap: 10px; -webkit-app-region: no-drag; }
+
+.seg { display: flex; background: rgba(255,255,255,0.05); border-radius: 9px; padding: 2px; }
+.seg button {
+  border: 0; background: transparent; color: var(--dim);
+  font-family: var(--font); font-size: 11px; font-weight: 600;
+  padding: 5px 11px; border-radius: 7px; cursor: pointer;
+}
+.seg button.on { background: rgba(91,140,255,0.22); color: #fff; }
+
+.chk { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim); cursor: pointer; }
+.chk input { accent-color: var(--accent); }
+
+.g-btn {
+  border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+  color: var(--text); font-family: var(--font); font-size: 11px; font-weight: 600;
+  padding: 6px 12px; border-radius: 8px; cursor: pointer;
+}
+.g-btn:hover { background: rgba(255,255,255,0.1); }
+.g-icon {
+  width: 30px; height: 30px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--dim); font-size: 14px; cursor: pointer;
+}
+.g-icon:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+/* ---- 图例 ---- */
+.g-legend {
+  display: flex; align-items: center; gap: 16px;
+  padding: 7px 16px; font-size: 11px; color: var(--dim);
+  border-bottom: 1px solid var(--line);
+}
+.g-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.dot.span { background: linear-gradient(135deg, #5b8cff, #7c5bff); }
+.dot.spot { background: var(--orange); transform: rotate(45deg); border-radius: 2px; }
+.dot.late { background: var(--red); }
+.dot.done { background: rgba(255,255,255,0.25); }
+.g-hint { margin-left: auto; }
+
+/* ---- 主体 ---- */
+.board { flex: 1; overflow: auto; position: relative; }
+.axis-row { display: flex; position: sticky; top: 0; z-index: 6; height: 44px; background: var(--bg2); }
+.corner {
+  position: sticky; left: 0; z-index: 7;
+  width: 260px; min-width: 260px; height: 44px;
+  display: flex; align-items: flex-end; padding: 0 12px 8px;
+  font-size: 11px; color: var(--dim); font-weight: 600;
+  background: var(--bg2); border-right: 1px solid var(--line);
+}
+.axis { position: relative; height: 44px; }
+.axis-day {
+  position: absolute; top: 0; bottom: 0;
+  border-left: 1px solid rgba(255,255,255,0.05);
+  font-size: 10px; color: var(--dim);
+  padding: 6px 0 0 4px;
+  white-space: nowrap;
+}
+.axis-day.month { border-left-color: rgba(255,255,255,0.16); }
+.axis-day .m { display: block; color: #cfd6e4; font-weight: 700; font-size: 10px; margin-bottom: 1px; }
+
+.row { display: flex; height: 36px; border-bottom: 1px solid rgba(255,255,255,0.035); width: max-content; min-width: 100%; }
+.row.sel { background: rgba(91,140,255,0.08); }
+.row-title {
+  position: sticky; left: 0; z-index: 4;
+  width: 260px; min-width: 260px; height: 35px;
+  display: flex; align-items: center; gap: 7px;
+  padding: 0 12px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  font-size: 12px;
+  overflow: hidden;
+}
+.row.sel .row-title { background: #171c27; }
+.row-title .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-title .tag {
+  flex: 0 0 auto; font-size: 9px; padding: 1px 5px; border-radius: 5px;
+  background: rgba(255,255,255,0.08); color: var(--dim);
+}
+.row-title.done .tt { color: var(--dim); text-decoration: line-through; }
+.row-track { position: relative; height: 35px; }
+
+.bar {
+  position: absolute; z-index: 2; top: 9px; height: 18px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #5b8cff, #7c5bff);
+  box-shadow: 0 2px 8px rgba(91,140,255,0.28);
+  cursor: pointer;
+  display: flex; align-items: center;
+  padding: 0 8px;
+  font-size: 10px; color: #fff; white-space: nowrap; overflow: hidden;
+}
+.bar:hover { filter: brightness(1.12); }
+.bar.late { background: linear-gradient(135deg, #ff6b6b, #ff9a6b); box-shadow: 0 2px 8px rgba(255,107,107,0.3); }
+.bar.done { background: rgba(255,255,255,0.16); color: var(--dim); box-shadow: none; }
+.bar.sel { outline: 2px solid #fff; outline-offset: 1px; }
+
+.marker {
+  position: absolute; z-index: 2; top: 11px; width: 13px; height: 13px;
+  transform: rotate(45deg); border-radius: 3px;
+  background: var(--orange);
+  box-shadow: 0 2px 6px rgba(255,181,71,0.35);
+  cursor: pointer;
+}
+.marker.done { background: rgba(255,255,255,0.2); box-shadow: none; }
+.marker.sel { outline: 2px solid #fff; outline-offset: 2px; }
+
+.today-line {
+  position: absolute; top: 44px; width: 2px; background: rgba(47,213,140,0.85);
+  box-shadow: 0 0 8px rgba(47,213,140,0.5);
+  pointer-events: none; z-index: 1;
+}
+.today-cap {
+  position: absolute; top: 0; transform: translateX(-50%);
+  background: var(--green); color: #07120c;
+  font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+  z-index: 8;
+}
+
+/* ---- 底部详情 ---- */
+.g-foot {
+  height: 96px; padding: 10px 16px; overflow: auto;
+  border-top: 1px solid var(--line);
+  background: var(--bg2);
+  font-size: 12px; color: var(--dim);
+}
+.g-foot .t { color: var(--text); font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.g-foot .kv { display: flex; gap: 18px; flex-wrap: wrap; }
+.g-foot .kv b { color: var(--text); font-weight: 600; }
+.g-foot .d { margin-top: 6px; color: #c6cedb; line-height: 1.45; }
+.empty { padding: 40px; text-align: center; color: var(--dim); }
