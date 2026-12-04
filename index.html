@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TaskMate" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <title>TaskMate</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="shell">
+    <!-- Title bar (draggable) -->
+    <header class="titlebar drag">
+      <div class="brand">
+        <span class="logo">⚡</span>
+        <div class="brand-text">
+          <h1>TaskMate</h1>
+          <p id="dateLine" class="date"></p>
+        </div>
+      </div>
+      <div class="titlebar-actions no-drag">
+        <button id="btnGantt" class="icon-btn" title="Plan timeline (Gantt)">📊</button>
+        <button id="btnExport" class="icon-btn" title="Export tasks">📤</button>
+        <button id="btnAdd" class="icon-btn" title="Add task">＋</button>
+        <button id="btnSettings" class="icon-btn" title="Settings">⚙</button>
+        <button id="btnCollapse" class="icon-btn" title="Minimize">—</button>
+      </div>
+    </header>
+
+    <!-- Streak -->
+    <section class="streak no-drag">
+      <div class="streak-left">
+        <span id="streakFire">🔥</span>
+        <span class="streak-label">Streak</span>
+        <strong id="streakCount">0</strong><span class="unit">days</span>
+      </div>
+      <div class="streak-right">
+        <span id="levelName">Beginner</span>
+        <div class="xp-track"><div id="xpFill" class="xp-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- Week progress -->
+    <section class="progress no-drag">
+      <div class="ring" id="ring">
+        <div class="ring-inner">
+          <span id="ringPercent">0%</span>
+        </div>
+      </div>
+      <div class="progress-text">
+        <p class="progress-title">This Week</p>
+        <p id="progressSummary" class="progress-sub">No tasks yet — add one to start</p>
+      </div>
+    </section>
+
+    <!-- Mini calendar (swipe horizontally, tap a day to add) -->
+    <section class="week-cal no-drag">
+      <div class="week-cal-row" id="weekCal"></div>
+      <p class="cal-hint">
+        <span>Swipe to browse · Tap a day to add</span>
+        <button id="btnToday" class="today-jump" title="Jump back to today">Today</button>
+      </p>
+    </section>
+
+    <!-- Tab bar -->
+    <nav class="tabs no-drag">
+      <button class="tab active" data-tab="todo" id="tabTodo">To Do</button>
+      <button class="tab" data-tab="upcoming" id="tabUpcoming">Upcoming</button>
+      <button class="tab" data-tab="done" id="tabDone">Completed</button>
+    </nav>
+
+    <!-- Task list -->
+    <main class="tasks no-drag">
+      <div class="tasks-head">
+        <span id="tasksHeadLabel">To Do</span>
+        <span id="taskCount" class="task-count">0</span>
+      </div>
+
+      <!-- To Do panel -->
+      <div class="tab-panel active" id="panel-todo">
+        <ul id="taskList" class="task-list">
+          <li class="empty" id="emptyState">Nothing due this week 🎉 Tap ＋ to add</li>
+        </ul>
+      </div>
+
+      <!-- Upcoming panel -->
+      <div class="tab-panel" id="panel-upcoming">
+        <ul id="futureList" class="task-list future-list"></ul>
+      </div>
+
+      <!-- Completed panel -->
+      <div class="tab-panel" id="panel-done">
+        <ul id="doneList" class="task-list future-list done-list"></ul>
+      </div>
+    </main>
+
+    <!-- Add task modal -->
+    <div id="addModal" class="modal hidden">
+      <div class="modal-mask" id="modalMask"></div>
+      <div class="modal-card">
+        <h2 id="addModalTitle">Add Task</h2>
+        <input id="taskTitle" class="input" type="text" placeholder="What needs to be done?" maxlength="80" autocomplete="off" />
+        <div class="type-row" id="typeRow">
+          <button class="type-chip active" data-type="span" type="button">
+            <b>🔁 Ongoing</b>
+            <span>starts today, until done</span>
+          </button>
+          <button class="type-chip" data-type="spot" type="button">
+            <b>📌 One-off</b>
+            <span>only on the due day</span>
+          </button>
+        </div>
+        <div class="row">
+          <label>Due</label>
+        </div>
+        <div class="time-row">
+          <input id="taskDate" class="input date" type="date" />
+          <input id="taskTime" class="input time" type="time" />
+        </div>
+        <div class="quick-row">
+          <button class="chip" data-min="30">30m</button>
+          <button class="chip" data-min="60">1h</button>
+          <button class="chip" data-min="120">2h</button>
+          <button class="chip" data-min="1440">Tomorrow</button>
+        </div>
+        <div class="row">
+          <label>Details (optional) — steps, notes, reminders</label>
+        </div>
+        <textarea id="taskDetail" class="input textarea" rows="4" placeholder="Detailed plan, sub-tasks, things to note..." maxlength="2000"></textarea>
+        <label class="setting-row repeat-row">
+          <span>Repeat yearly (anniversary, insurance...)</span>
+          <input type="checkbox" id="taskRepeat" />
+        </label>
+        <div class="row">
+          <label>Link (optional, e.g. email link)</label>
+        </div>
+        <input id="taskLink" class="input" type="url" placeholder="Paste a link to open from the task" autocomplete="off" />
+        <div class="modal-actions">
+          <button id="btnCancelAdd" class="btn ghost">Cancel</button>
+          <button id="btnSaveTask" class="btn primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task detail modal (nested detailed plan) -->
+    <div id="detailModal" class="modal hidden">
+      <div class="modal-mask" id="detailMask"></div>
+      <div class="modal-card">
+        <h2 id="detailTitle">Task</h2>
+        <p id="detailBody" class="detail-body"></p>
+        <div class="modal-actions">
+          <button id="btnDetailClose" class="btn primary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reminder modal -->
+    <div id="remindModal" class="modal hidden">
+      <div class="modal-mask"></div>
+      <div class="modal-card remind">
+        <div class="remind-emoji" id="remindEmoji">⏰</div>
+        <h2 id="remindTitle">Time's up</h2>
+        <p id="remindBody" class="remind-body"></p>
+        <p class="remind-task" id="remindTask"></p>
+        <!-- Postpone: pick a specific date & time -->
+        <div class="snooze-box">
+          <p class="snooze-label">Postpone to:</p>
+          <div class="time-row">
+            <input id="snoozeDate" class="input date" type="date" />
+            <input id="snoozeTime" class="input time" type="time" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btnSnooze" class="btn ghost">Postpone</button>
+          <button id="btnDoneRemind" class="btn primary">Done!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings modal -->
+    <div id="settingsModal" class="modal hidden">
+      <div class="modal-mask" id="settingsMask"></div>
+      <div class="modal-card">
+        <h2>Settings</h2>
+        <label class="setting-row">
+          <span>Opacity</span>
+          <input type="range" id="opacityRange" min="0.2" max="1" step="0.05" />
+        </label>
+        <label class="setting-row">
+          <span>Always on top</span>
+          <input type="checkbox" id="alwaysTop" />
+        </label>
+        <label class="setting-row">
+          <span>Lock position (drop it where you want, then lock)</span>
+          <input type="checkbox" id="lockPos" />
+        </label>
+        <label class="setting-row">
+          <span>Remind before (minutes)</span>
+          <select id="leadMinutes">
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15" selected>15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+          </select>
+        </label>
+        <div class="setting-block">
+          <h3>Cloud Sync (optional)</h3>
+          <p class="hint">Connect Supabase to sync between phone and PC. Leave blank for local mode.</p>
+          <input id="supabaseUrl" class="input" type="text" placeholder="Supabase URL" autocomplete="off" />
+          <input id="supabaseKey" class="input" type="text" placeholder="Supabase anon key" autocomplete="off" />
+          <p id="cloudStatus" class="hint status">Local mode (data on this device)</p>
+        </div>
+        <div class="modal-actions">
+          <button id="btnCloseSettings" class="btn primary">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Celebration -->
+    <div id="celebrate" class="celebrate hidden">🎉 Nice work!</div>
+  </div>
+
+  <script src="cloud.config.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
